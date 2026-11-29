@@ -158,6 +158,11 @@ public class GlobalExceptionHandler {
             IllegalArgumentException ex,
             HttpServletRequest request) {
 
+        System.out.println("========== ILLEGAL ARGUMENT ==========");
+        System.out.println("Message: " + ex.getMessage());
+        ex.printStackTrace();
+        System.out.println("======================================");
+
         ErrorResponseDTO errorResponse = ErrorResponseDTO.builder()
                 .statusCode(HttpStatus.BAD_REQUEST.value())
                 .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
@@ -175,7 +180,6 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.BAD_REQUEST)
                 .body(apiResponse);
     }
-
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<APIResponse<Object>> handleAuthenticationException(
             AuthenticationException ex,

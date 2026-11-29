@@ -3,16 +3,29 @@ package com.example.SpringSecurity.controllers;
 import com.example.SpringSecurity.configs.JWTService;
 import com.example.SpringSecurity.dtos.LoginDTO;
 import com.example.SpringSecurity.dtos.LoginResponseDTO;
+import com.example.SpringSecurity.entities.UserSession;
+import com.example.SpringSecurity.exceptions.CustomerNotFoundException;
+import com.example.SpringSecurity.repositories.UserSessionRepository;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping(path="/auth")
@@ -21,13 +34,154 @@ public class AuthenticationController {
 
 
     private final AuthenticationManager authenticationManager;
+    private final PasswordEncoder passwordEncoder;
+    private final UserSessionRepository userSessionRepository;
     private final JWTService jwtService;
     @PostMapping(path="/login")
-    public ResponseEntity<LoginResponseDTO> validateUserDetails (@RequestBody LoginDTO loginBean)
+    public ResponseEntity<LoginResponseDTO> validateUserDetails (@RequestBody LoginDTO loginBean, HttpServletResponse response)
     {
-        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginBean.getUsername(),loginBean.getPassword()));
+        Authentication authentication =authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginBean.getUsername(),loginBean.getPassword()));
 
 
-        return new ResponseEntity<>( new LoginResponseDTO (jwtService.generateJWTToken(loginBean.getUsername())), HttpStatus.OK);
+        String accessToken=jwtService.generateJWTToken(loginBean.getUsername());
+
+
+        UserDetails user =
+                (UserDetails) authentication.getPrincipal();
+
+        String sessionId =
+                UUID.randomUUID().toString();
+
+        String deviceId =
+                UUID.randomUUID().toString();
+
+        String refreshToken=jwtService.generateRefreshJWTToken(loginBean.getUsername(),sessionId);
+
+        UserSession session = new UserSession();
+
+        session.setSessionId(sessionId);
+
+        session.setUsername(
+                user.getUsername()
+        );
+
+        session.setDeviceId(deviceId);
+
+        session.setRefreshTokenHash(
+                jwtService.generateSHA256(refreshToken)
+        );
+
+        session.setRevoked(false);
+
+        session.setExpiryDate(
+                LocalDateTime.now().plusDays(30)
+        );
+
+        userSessionRepository.save(session);
+
+        Cookie cookie =new Cookie("RefreshToken",refreshToken);
+        cookie.setHttpOnly(true);
+        cookie.setSecure(true);
+        cookie.setMaxAge(1 * 60 * 60);
+        response.addCookie(cookie);
+
+        return new ResponseEntity<>( new LoginResponseDTO (accessToken,refreshToken), HttpStatus.OK);
+    }
+
+    @PostMapping(path="/refresh")
+    public ResponseEntity<LoginResponseDTO> refresh(String refreshToken,
+                          HttpServletResponse response) {
+
+
+
+        /**************************************************************************************
+         * STEP 1
+         * VALIDATE JWT
+         **************************************************************************************/
+        jwtService.isRefreshTokenValid(refreshToken);
+
+        /**************************************************************************************
+         * STEP 2
+         * EXTRACT SESSION ID
+         **************************************************************************************/
+        String sessionId =
+                jwtService.extractSessionId(refreshToken);
+
+        UserSession session =
+                userSessionRepository
+                        .findBySessionId(sessionId).orElseThrow(()-> new CustomerNotFoundException("Session Id Doesnt Exist"));
+
+
+        /**************************************************************************************
+         * STEP 3
+         * REUSE DETECTION
+         **************************************************************************************/
+        boolean validToken =
+                jwtService.generateSHA256(refreshToken)
+                        .equals(
+                                session.getRefreshTokenHash()
+                        );
+        if(!validToken) {
+
+            session.setRevoked(true);
+
+            userSessionRepository.save(session);
+
+            throw new RuntimeException(
+                    "Refresh Token Reuse Detected"
+            );
+        }
+
+        /**************************************************************************************
+         * STEP 4
+         * ROTATE TOKEN
+         **************************************************************************************/
+        String newRefreshToken =
+                jwtService.generateRefreshJWTToken(
+                        session.getUsername(),
+                        session.getSessionId()
+
+                );
+
+        session.setRefreshTokenHash(
+                jwtService.generateSHA256(
+                        newRefreshToken
+                )
+        );
+
+        userSessionRepository.save(session);
+
+        /**************************************************************************************
+         * STEP 5
+         * ISSUE NEW ACCESS TOKEN
+         **************************************************************************************/
+        UserDetails user =
+                User.builder()
+                        .username(session.getUsername())
+                        .password("N/A")
+                        .authorities(List.of())
+                        .build();
+
+        String newAccessToken =
+                jwtService.generateJWTToken(
+                        user.getUsername()
+
+                );
+
+        Cookie cookie =
+                new Cookie(
+                        "refreshToken",
+                        newRefreshToken
+                );
+
+        cookie.setHttpOnly(true);
+        cookie.setSecure(true);
+
+        response.addCookie(cookie);
+
+        return new ResponseEntity<>( new LoginResponseDTO (newAccessToken,newRefreshToken), HttpStatus.OK);
     }
 }
+
+
+

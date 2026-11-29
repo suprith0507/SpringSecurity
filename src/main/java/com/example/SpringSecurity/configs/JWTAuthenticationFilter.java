@@ -96,6 +96,7 @@ public class JWTAuthenticationFilter
                     request,
                     response);
         } catch (Exception ex) {
+            ex.printStackTrace();
             handlerExceptionResolver.resolveException(
                     request,
                     response,
