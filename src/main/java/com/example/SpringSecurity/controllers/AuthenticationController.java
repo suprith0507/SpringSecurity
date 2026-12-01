@@ -18,10 +18,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -37,6 +34,11 @@ public class AuthenticationController {
     private final PasswordEncoder passwordEncoder;
     private final UserSessionRepository userSessionRepository;
     private final JWTService jwtService;
+
+    @GetMapping("/home") //redirect here when authentication success
+    public ResponseEntity<LoginResponseDTO> home(@CookieValue("accessToken") String accessToken) {
+        return new ResponseEntity<>( new LoginResponseDTO (accessToken,accessToken), HttpStatus.OK);
+    }
     @PostMapping(path="/login")
     public ResponseEntity<LoginResponseDTO> validateUserDetails (@RequestBody LoginDTO loginBean, HttpServletResponse response)
     {

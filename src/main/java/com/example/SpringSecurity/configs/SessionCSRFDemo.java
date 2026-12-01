@@ -33,13 +33,13 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 @Configuration
-    @EnableWebSecurity
+    //@EnableWebSecurity
 @RequiredArgsConstructor
     public class SessionCSRFDemo {
     private final JWTAuthenticationFilter jwtAuthenticationFilter;
     private final JWTAuthenticationEntryPoint authenticationEntryPoint;
     private final JWTAccessDeniedHandler accessDeniedHandler;
-        @Bean
+       // @Bean
         public SecurityFilterChain mySecurityFilterChain1(
                 HttpSecurity http, AuthenticationProvider authenticationProvider) throws Exception {
 
