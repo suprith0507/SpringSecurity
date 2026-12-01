@@ -28,6 +28,7 @@ public class SpringSecurityOAuth2 {
                     )
                    .oauth2ResourceServer(g->g.jwt(Customizer.withDefaults()))
                    .build();
+           //use oauth2ResourceServer in place of custom jwt filter
     }
     }
 
