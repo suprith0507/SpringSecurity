@@ -9,6 +9,7 @@ public class PasswordGenerator {
 
     @PostConstruct
     public void generate() {
+        System.out.println("from password generator");
         System.out.println(
                 new BCryptPasswordEncoder()
                         .encode("Welcome@123")

@@ -24,7 +24,7 @@ public class UserSession {
 
     private String sessionId;
 
-    private String username;
+    private String userName;
 
     private String deviceId;
 
@@ -33,5 +33,7 @@ public class UserSession {
     private LocalDateTime expiryDate;
 
     private boolean revoked;
+
+    private Long refreshTokenUsedCount;
 
 }

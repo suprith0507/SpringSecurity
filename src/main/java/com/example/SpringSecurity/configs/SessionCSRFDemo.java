@@ -41,7 +41,9 @@ import java.util.List;
     private final JWTAccessDeniedHandler accessDeniedHandler;
        // @Bean
         public SecurityFilterChain mySecurityFilterChain1(
-                HttpSecurity http, AuthenticationProvider authenticationProvider) throws Exception {
+                HttpSecurity http
+               //, AuthenticationProvider authenticationProvider
+        ) throws Exception {
 
             return http
                     .csrf(csrf -> csrf.disable()) //disable csrf for jwt as it is not required.csrf for only browsers with sessionid based authentication.
@@ -49,8 +51,8 @@ import java.util.List;
                     //.csrf(csrff ->csrff.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())) //protects from csrf related attacks
                     .authorizeHttpRequests(auth ->
                             auth.requestMatchers("/auth/login").permitAll().anyRequest().
-                                    authenticated()).
-                    authenticationProvider(authenticationProvider)
+                                    authenticated())
+                  //  authenticationProvider(authenticationProvider)
                     //.httpBasic(Customizer.withDefaults()) //use for browser and postman
                     //.formLogin(Customizer.withDefaults()) //use for browser
                     //.sessionManagement(Customizer.withDefaults())

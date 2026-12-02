@@ -42,14 +42,19 @@ public class AuthenticationController {
     @PostMapping(path="/login")
     public ResponseEntity<LoginResponseDTO> validateUserDetails (@RequestBody LoginDTO loginBean, HttpServletResponse response)
     {
+
         Authentication authentication =authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginBean.getUsername(),loginBean.getPassword()));
 
+        UserDetails user =
+                (UserDetails) authentication.getPrincipal();
+
+         UserSession userSession= userSessionRepository.findByUserName(user.getUsername()).orElse(null);
+        if ( userSession != null && !userSession.isRevoked()) throw new CustomerNotFoundException("Duplicate Login not allowed");
 
         String accessToken=jwtService.generateJWTToken(loginBean.getUsername());
 
 
-        UserDetails user =
-                (UserDetails) authentication.getPrincipal();
+
 
         String sessionId =
                 UUID.randomUUID().toString();
@@ -63,7 +68,7 @@ public class AuthenticationController {
 
         session.setSessionId(sessionId);
 
-        session.setUsername(
+        session.setUserName(
                 user.getUsername()
         );
 
@@ -74,6 +79,7 @@ public class AuthenticationController {
         );
 
         session.setRevoked(false);
+        session.setRefreshTokenUsedCount(0L);
 
         session.setExpiryDate(
                 LocalDateTime.now().plusDays(30)
@@ -112,8 +118,8 @@ public class AuthenticationController {
         UserSession session =
                 userSessionRepository
                         .findBySessionId(sessionId).orElseThrow(()-> new CustomerNotFoundException("Session Id Doesnt Exist"));
-
-
+        if (session.isRevoked()) throw new CustomerNotFoundException("Session Id no longer active");
+        if (session.getRefreshTokenUsedCount()>=3) throw new CustomerNotFoundException("Refresh Token usage Limit reached");
         /**************************************************************************************
          * STEP 3
          * REUSE DETECTION
@@ -138,7 +144,7 @@ public class AuthenticationController {
          * STEP 4
          * ROTATE TOKEN
          **************************************************************************************/
-        String newRefreshToken =
+       /* String newRefreshToken =
                 jwtService.generateRefreshJWTToken(
                         session.getUsername(),
                         session.getSessionId()
@@ -152,14 +158,14 @@ public class AuthenticationController {
         );
 
         userSessionRepository.save(session);
-
+*/
         /**************************************************************************************
          * STEP 5
          * ISSUE NEW ACCESS TOKEN
          **************************************************************************************/
         UserDetails user =
                 User.builder()
-                        .username(session.getUsername())
+                        .username(session.getUserName())
                         .password("N/A")
                         .authorities(List.of())
                         .build();
@@ -173,15 +179,18 @@ public class AuthenticationController {
         Cookie cookie =
                 new Cookie(
                         "refreshToken",
-                        newRefreshToken
+                       // newRefreshToken
+                        refreshToken  // dont rotate refresh token. use the same until it is linked to a valid session
                 );
 
         cookie.setHttpOnly(true);
         cookie.setSecure(true);
+        Long existingUsageCount =session.getRefreshTokenUsedCount();
+        session.setRefreshTokenUsedCount(existingUsageCount+1);
 
         response.addCookie(cookie);
 
-        return new ResponseEntity<>( new LoginResponseDTO (newAccessToken,newRefreshToken), HttpStatus.OK);
+        return new ResponseEntity<>( new LoginResponseDTO (newAccessToken,refreshToken), HttpStatus.OK);
     }
 }
 

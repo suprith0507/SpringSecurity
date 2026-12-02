@@ -188,6 +188,7 @@ public class CustomerServiceImpl implements CustomerService, UserDetailsService 
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        System.out.println("FOUND USER = " + customerRepository.findByUsername(username));
         return customerRepository.findByUsername(username).orElseThrow( ()->new UsernameNotFoundException("Customer not found"));
 
     }

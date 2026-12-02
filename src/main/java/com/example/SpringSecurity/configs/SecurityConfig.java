@@ -50,7 +50,7 @@ public class SecurityConfig {
     }
 
 
-   @Bean
+  /* @Bean
     @Primary
     public UserDetailsService getCustomInMemoryUserDetails()
     {
@@ -82,7 +82,7 @@ public class SecurityConfig {
 
         return provider1;
     }
-
+  */
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration configuration)
@@ -90,6 +90,8 @@ public class SecurityConfig {
 
         return configuration.getAuthenticationManager();
     }
+
+
 
     //spring checks for securityfilterchainconfig. if found, it will use, otherwise it will use default inbuilt security filter chain .
     //spring will use securityfilterchain only when we add the dependency in pom.xml
