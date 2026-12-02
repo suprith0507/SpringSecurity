@@ -11,6 +11,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -35,10 +37,12 @@ public class AuthenticationController {
     private final UserSessionRepository userSessionRepository;
     private final JWTService jwtService;
 
+
     @GetMapping("/home") //redirect here when authentication success
     public ResponseEntity<LoginResponseDTO> home(@CookieValue("accessToken") String accessToken) {
         return new ResponseEntity<>( new LoginResponseDTO (accessToken,accessToken), HttpStatus.OK);
     }
+
     @PostMapping(path="/login")
     public ResponseEntity<LoginResponseDTO> validateUserDetails (@RequestBody LoginDTO loginBean, HttpServletResponse response)
     {
@@ -96,6 +100,9 @@ public class AuthenticationController {
         return new ResponseEntity<>( new LoginResponseDTO (accessToken,refreshToken), HttpStatus.OK);
     }
 
+   // @Secured("CREATE_USER")
+    @PreAuthorize("hasAnyAuthority('CREATE_USER','UDATE_USER')")
+    //@PreAuthorize("")
     @PostMapping(path="/refresh")
     public ResponseEntity<LoginResponseDTO> refresh(String refreshToken,
                           HttpServletResponse response) {

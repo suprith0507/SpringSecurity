@@ -1,11 +1,15 @@
 package com.example.SpringSecurity.dtos;
 
 import com.example.SpringSecurity.annotations.CustomerNumberValidation;
+import com.example.SpringSecurity.enums.UserRoles;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.*;
+
+import java.util.List;
+
 /****************************************************************************************
  * CUSTOMER REQUEST DTO
  *
@@ -57,6 +61,6 @@ public class CustomerRequestDTO {
     private String mobileNumber;
 
     @NotBlank(message = "Role is mandatory")
-    private String role;
+    private List<UserRoles> role;
 }
 

@@ -1,5 +1,8 @@
 package com.example.SpringSecurity.entities;
 
+import com.example.SpringSecurity.enums.BankPermissions;
+import com.example.SpringSecurity.enums.Permissions;
+import com.example.SpringSecurity.enums.UserRoles;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.envers.Audited;
@@ -7,8 +10,10 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "customers")
@@ -63,7 +68,37 @@ public class CustomerEntity extends AuditableBaseEntity implements UserDetails {
      * MANAGER
      */
     @Column(nullable = false)
-    private String role;
+    @Enumerated(EnumType.STRING)
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<UserRoles> role;
+
+
+    @Override
+    public Collection<? extends GrantedAuthority>
+    getAuthorities() {
+
+        List<GrantedAuthority> authorities =
+                new ArrayList<>();
+
+        authorities= role.stream().map(
+                                        a-> new SimpleGrantedAuthority("ROLE_"+a.name()))
+                                  .collect(Collectors.toList());
+
+        List<GrantedAuthority> finalAuthorities = authorities;
+        role.forEach(a->{
+            List<Permissions> permissions= (BankPermissions.getAuthorities(a));
+
+            List<GrantedAuthority> authorities1= permissions.stream().map(c -> new SimpleGrantedAuthority(c.name())).collect(Collectors.toList());
+                    finalAuthorities.addAll(authorities1);
+
+        }
+        );
+
+
+
+        return finalAuthorities;
+
+    }
 
     @Builder.Default
     private boolean enabled = true;
@@ -106,11 +141,11 @@ public class CustomerEntity extends AuditableBaseEntity implements UserDetails {
     )
     private List<TransactionEntity> transactions;
 
-    @Override
+   /* @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of( new SimpleGrantedAuthority(
                 "ROLE_" + role));
-    }
+    }*/
 
     @Override
     public String getPassword() {

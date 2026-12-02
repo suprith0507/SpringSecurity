@@ -1,6 +1,9 @@
 package com.example.SpringSecurity.dtos;
 
+import com.example.SpringSecurity.enums.UserRoles;
 import lombok.*;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -21,7 +24,7 @@ public class CustomerResponseDTO {
 
     private String mobileNumber;
 
-    private String role;
+    private List<UserRoles> role;
 
     private boolean enabled;
 }
