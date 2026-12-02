@@ -17,6 +17,7 @@ public class CustomerResponseDTO {
     private String customerNumber;
 
     private String username;
+    ///
 
     private String fullName;
 
