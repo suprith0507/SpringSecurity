@@ -1,7 +1,6 @@
 package com.example.SpringSecurity.repositories;
 
 import com.example.SpringSecurity.entities.UserSession;
-import org.hibernate.Session;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
