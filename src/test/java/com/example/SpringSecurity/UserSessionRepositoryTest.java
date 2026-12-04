@@ -37,10 +37,12 @@ public class UserSessionRepositoryTest {
     public void testUserSession_with_valid_userSession(){
 
           //arrange or given
-
         userSessionRepository.save(this.userSession);
+
+        //act or when
         System.out.println(userSessionRepository.findByUserName("suprith"));
 
+        //assert or then
          assertThat(userSessionRepository.findByUserName("suprith")).isPresent();
 
 
