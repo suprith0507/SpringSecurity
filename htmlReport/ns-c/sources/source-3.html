@@ -1,0 +1,134 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CustomerRequestDTO</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.SpringSecurity.dtos</a>
+</div>
+
+<h1>Coverage Summary for Class: CustomerRequestDTO (com.example.SpringSecurity.dtos)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">CustomerRequestDTO</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.SpringSecurity.dtos;
+&nbsp;
+&nbsp;import com.example.SpringSecurity.annotations.CustomerNumberValidation;
+&nbsp;import com.example.SpringSecurity.enums.UserRoles;
+&nbsp;import jakarta.validation.constraints.Email;
+&nbsp;import jakarta.validation.constraints.NotBlank;
+&nbsp;import jakarta.validation.constraints.Pattern;
+&nbsp;import jakarta.validation.constraints.Size;
+&nbsp;import lombok.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;/****************************************************************************************
+&nbsp; * CUSTOMER REQUEST DTO
+&nbsp; *
+&nbsp; * Used For:
+&nbsp; * ✅ Customer Registration
+&nbsp; * ✅ Create Customer API
+&nbsp; * ✅ Update Customer API
+&nbsp; *
+&nbsp; * Password is required here because user is sending it to us.
+&nbsp; ****************************************************************************************/
+&nbsp;@Getter
+&nbsp;@Setter
+&nbsp;@NoArgsConstructor
+&nbsp;@AllArgsConstructor
+&nbsp;@Builder
+&nbsp;@ToString(exclude = &quot;password&quot;)
+&nbsp;public class CustomerRequestDTO {
+&nbsp;
+&nbsp;    @NotBlank(message = &quot;Customer Number is mandatory&quot;)
+&nbsp;    @Size(min = 5, max = 20,
+&nbsp;            message = &quot;Customer Number should be between 5 and 20 characters&quot;)
+&nbsp;    @CustomerNumberValidation
+&nbsp;    private String customerNumber;
+&nbsp;
+&nbsp;    @NotBlank(message = &quot;Username is mandatory&quot;)
+&nbsp;    @Size(min = 4, max = 20,
+&nbsp;            message = &quot;Username should be between 4 and 20 characters&quot;)
+&nbsp;    private String username;
+&nbsp;
+&nbsp;    @NotBlank(message = &quot;Password is mandatory&quot;)
+&nbsp;    @Size(min = 8, max = 20,
+&nbsp;            message = &quot;Password should be between 8 and 20 characters&quot;)
+&nbsp;    private String password;
+&nbsp;
+&nbsp;    @NotBlank(message = &quot;Full Name is mandatory&quot;)
+&nbsp;    @Size(min = 3, max = 50,
+&nbsp;            message = &quot;Full Name should be between 3 and 50 characters&quot;)
+&nbsp;    private String fullName;
+&nbsp;
+&nbsp;    @NotBlank(message = &quot;Email is mandatory&quot;)
+&nbsp;    @Email(message = &quot;Invalid Email Format&quot;)
+&nbsp;    private String email;
+&nbsp;
+&nbsp;    @NotBlank(message = &quot;Mobile Number is mandatory&quot;)
+&nbsp;    @Pattern(
+&nbsp;            regexp = &quot;^[0-9]{10}$&quot;,
+&nbsp;            message = &quot;Mobile Number must contain exactly 10 digits&quot;
+&nbsp;    )
+&nbsp;    private String mobileNumber;
+&nbsp;
+&nbsp;    @NotBlank(message = &quot;Role is mandatory&quot;)
+&nbsp;    private List&lt;UserRoles&gt; role;
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-04 23:37</div>
+</div>
+</body>
+</html>

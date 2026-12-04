@@ -9,7 +9,7 @@ import org.testcontainers.containers.MySQLContainer;
 
 public class TestConfiguration {
 
-    @Bean
+   /* @Bean
     @ServiceConnection
     MySQLContainer<?> mySQLContainer() {
 
@@ -17,5 +17,22 @@ public class TestConfiguration {
                 .withDatabaseName("testdb")
                 .withUsername("testuser")
                 .withPassword("testpwd");
-    }
+    }*/
+
+
+
+        static MySQLContainer<?> MYSQL =
+                new MySQLContainer<>("mysql:8.0.46")
+                        .withReuse(true);
+
+        static {
+            MYSQL.start();
+        }
+
+        @Bean
+        @ServiceConnection
+        MySQLContainer<?> mySQLContainer() {
+            return MYSQL;
+        }
+
 }

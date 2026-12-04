@@ -39,7 +39,7 @@ public class SpringSecurityOAuth2 {
 
            return http.csrf(a ->a.disable())
                    //.sessionManagement(b->b.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                   .authorizeHttpRequests(c->c.requestMatchers("/auth/login","/login").permitAll()
+                   .authorizeHttpRequests(c->c.requestMatchers("/auth/login","/login","/customers/getAllCustomers").permitAll()
                                                                             .requestMatchers(HttpMethod.POST,"/refresh").hasAnyAuthority(CREATE_USER.name())
                                                                            .anyRequest().authenticated())
                    .oauth2Login(d->d.failureUrl("/login?error=true")

@@ -1,0 +1,311 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CustomerServiceImpl</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.SpringSecurity.services</a>
+</div>
+
+<h1>Coverage Summary for Class: CustomerServiceImpl (com.example.SpringSecurity.services)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CustomerServiceImpl</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (5/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    16.7%
+  </span>
+  <span class="absValue">
+    (1/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    48.8%
+  </span>
+  <span class="absValue">
+    (21/43)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.SpringSecurity.services;
+&nbsp;
+&nbsp;import com.example.SpringSecurity.configs.MapstructUtility;
+&nbsp;import com.example.SpringSecurity.dtos.CustomerRequestDTO;
+&nbsp;import com.example.SpringSecurity.dtos.CustomerResponseDTO;
+&nbsp;import com.example.SpringSecurity.entities.CustomerEntity;
+&nbsp;import com.example.SpringSecurity.exceptions.CustomerAlreadyExistsException;
+&nbsp;import com.example.SpringSecurity.exceptions.CustomerNotFoundException;
+&nbsp;import com.example.SpringSecurity.repositories.CustomerRepository;
+&nbsp;import com.example.SpringSecurity.services.CustomerService;
+&nbsp;import lombok.RequiredArgsConstructor;
+&nbsp;import org.modelmapper.ModelMapper;
+&nbsp;import org.springframework.security.core.userdetails.UserDetails;
+&nbsp;import org.springframework.security.core.userdetails.UserDetailsService;
+&nbsp;import org.springframework.security.core.userdetails.UsernameNotFoundException;
+&nbsp;import org.springframework.security.crypto.password.PasswordEncoder;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Service
+&nbsp;@RequiredArgsConstructor
+&nbsp;public class CustomerServiceImpl implements CustomerService, UserDetailsService {
+&nbsp;
+&nbsp;    private final CustomerRepository customerRepository;
+&nbsp;
+&nbsp;    private final PasswordEncoder passwordEncoder;
+&nbsp;
+&nbsp;    private final ModelMapper modelMapper;
+&nbsp;
+&nbsp;    private final MapstructUtility mapstructUtility;
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * GET ALL CUSTOMERS
+&nbsp;     *
+&nbsp;     * ENTITY -&gt; RESPONSE DTO
+&nbsp;     * USING MODELMAPPER
+&nbsp;     * ============================================================
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public List&lt;CustomerResponseDTO&gt; getAllCustomers() {
+&nbsp;
+<b class="fc">&nbsp;        return customerRepository</b>
+<b class="fc">&nbsp;                .findAll()</b>
+<b class="fc">&nbsp;                .stream()</b>
+<b class="fc">&nbsp;                .map(customerEntity -&gt;</b>
+<b class="fc">&nbsp;                        modelMapper.map(</b>
+&nbsp;                                customerEntity,
+&nbsp;                                CustomerResponseDTO.class))
+<b class="fc">&nbsp;                .toList();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * GET CUSTOMER BY ID
+&nbsp;     *
+&nbsp;     * ENTITY -&gt; RESPONSE DTO
+&nbsp;     * USING MODELMAPPER
+&nbsp;     * ============================================================
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public CustomerResponseDTO getCustomerById(
+&nbsp;            Long customerId) {
+&nbsp;
+<b class="fc">&nbsp;        CustomerEntity customerEntity =</b>
+&nbsp;                customerRepository
+<b class="fc">&nbsp;                        .findById(customerId)</b>
+<b class="fc">&nbsp;                        .orElseThrow(() -&gt;</b>
+<b class="fc">&nbsp;                                new CustomerNotFoundException(</b>
+&nbsp;                                        &quot;Customer Not Found With Id : &quot;
+&nbsp;                                                + customerId));
+&nbsp;
+<b class="fc">&nbsp;        return modelMapper.map(</b>
+&nbsp;                customerEntity,
+&nbsp;                CustomerResponseDTO.class);
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * INSERT CUSTOMER
+&nbsp;     *
+&nbsp;     * REQUEST DTO -&gt; ENTITY
+&nbsp;     * USING MAPSTRUCT
+&nbsp;     * ============================================================
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public CustomerResponseDTO insertCustomer(
+&nbsp;            CustomerRequestDTO customerRequestDTO) {
+&nbsp;
+<b class="pc">&nbsp;        if (customerRepository.existsByUsername(</b>
+<b class="fc">&nbsp;                customerRequestDTO.getUsername())) {</b>
+&nbsp;
+<b class="nc">&nbsp;            throw new CustomerAlreadyExistsException(</b>
+&nbsp;                    &quot;Customer Already Exists With Username : &quot;
+<b class="nc">&nbsp;                            + customerRequestDTO.getUsername());</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        CustomerEntity customerEntity =</b>
+<b class="fc">&nbsp;                mapstructUtility.toEntity(</b>
+&nbsp;                        customerRequestDTO);
+&nbsp;
+<b class="fc">&nbsp;        customerEntity.setPassword(</b>
+<b class="fc">&nbsp;                passwordEncoder.encode(</b>
+<b class="fc">&nbsp;                        customerRequestDTO.getPassword()));</b>
+&nbsp;
+<b class="fc">&nbsp;        CustomerEntity savedCustomer =</b>
+<b class="fc">&nbsp;                customerRepository.save(</b>
+&nbsp;                        customerEntity);
+&nbsp;
+<b class="fc">&nbsp;        return modelMapper.map(</b>
+&nbsp;                savedCustomer,
+&nbsp;                CustomerResponseDTO.class);
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * UPDATE CUSTOMER DETAILS
+&nbsp;     *
+&nbsp;     * MODELMAPPER COPIES VALUES FROM DTO
+&nbsp;     * INTO EXISTING ENTITY.
+&nbsp;     *
+&nbsp;     * Since:
+&nbsp;     * modelMapper.setSkipNullEnabled(true)
+&nbsp;     *
+&nbsp;     * only non-null fields are updated.
+&nbsp;     * ============================================================
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public CustomerResponseDTO updateCustomerDetails(
+&nbsp;            Long customerId,
+&nbsp;            CustomerRequestDTO customerRequestDTO) {
+&nbsp;
+<b class="nc">&nbsp;        CustomerEntity existingCustomer =</b>
+&nbsp;                customerRepository
+<b class="nc">&nbsp;                        .findById(customerId)</b>
+<b class="nc">&nbsp;                        .orElseThrow(() -&gt;</b>
+<b class="nc">&nbsp;                                new CustomerNotFoundException(</b>
+&nbsp;                                        &quot;Customer Not Found With Id : &quot;
+&nbsp;                                                + customerId));
+&nbsp;
+<b class="nc">&nbsp;        modelMapper.map(</b>
+&nbsp;                customerRequestDTO,
+&nbsp;                existingCustomer);
+&nbsp;
+<b class="nc">&nbsp;        if (customerRequestDTO.getPassword() != null</b>
+<b class="nc">&nbsp;                &amp;&amp; !customerRequestDTO.getPassword().isBlank()) {</b>
+&nbsp;
+<b class="nc">&nbsp;            existingCustomer.setPassword(</b>
+<b class="nc">&nbsp;                    passwordEncoder.encode(</b>
+<b class="nc">&nbsp;                            customerRequestDTO.getPassword()));</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        CustomerEntity updatedCustomer =</b>
+<b class="nc">&nbsp;                customerRepository.save(</b>
+&nbsp;                        existingCustomer);
+&nbsp;
+<b class="nc">&nbsp;        return modelMapper.map(</b>
+&nbsp;                updatedCustomer,
+&nbsp;                CustomerResponseDTO.class);
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * DELETE CUSTOMER BY ID
+&nbsp;     * ============================================================
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    public void deleteCustomerById(
+&nbsp;            Long customerId) {
+&nbsp;
+<b class="nc">&nbsp;        CustomerEntity customerEntity =</b>
+&nbsp;                customerRepository
+<b class="nc">&nbsp;                        .findById(customerId)</b>
+<b class="nc">&nbsp;                        .orElseThrow(() -&gt;</b>
+<b class="nc">&nbsp;                                new CustomerNotFoundException(</b>
+&nbsp;                                        &quot;Customer Not Found With Id : &quot;
+&nbsp;                                                + customerId));
+&nbsp;
+<b class="nc">&nbsp;        customerRepository.delete(</b>
+&nbsp;                customerEntity);
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+<b class="nc">&nbsp;        System.out.println(&quot;FOUND USER = &quot; + customerRepository.findByUsername(username));</b>
+<b class="nc">&nbsp;        return customerRepository.findByUsername(username).orElseThrow( ()-&gt;new UsernameNotFoundException(&quot;Customer not found&quot;));</b>
+&nbsp;
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-04 23:37</div>
+</div>
+</body>
+</html>

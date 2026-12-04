@@ -24,7 +24,7 @@ public class CustomerController {
         return token;
     }
 
-    @GetMapping
+    @GetMapping(path="/getAllCustomers")
     public ResponseEntity<List<CustomerResponseDTO>>
     getAllCustomers() {
 

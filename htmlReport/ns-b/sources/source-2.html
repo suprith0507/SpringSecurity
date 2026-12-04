@@ -1,0 +1,389 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CustomerRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.SpringSecurity.repositories</a>
+</div>
+
+<h1>Coverage Summary for Class: CustomerRepository (com.example.SpringSecurity.repositories)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+</tr>
+  <tr>
+    <td class="name">CustomerRepository$MockitoMock$PdFRqEF3</td>
+  </tr>
+  <tr>
+    <td class="name">CustomerRepository$MockitoMock$PdFRqEF3$auxiliary$mhLxn25d</td>
+  </tr>
+  <tr>
+    <td class="name">CustomerRepository$MockitoMock$PdFRqEF3$auxiliary$wIgRknpk</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.SpringSecurity.repositories;
+&nbsp;
+&nbsp;import com.example.SpringSecurity.entities.CustomerEntity;
+&nbsp;import org.springframework.data.jpa.repository.EntityGraph;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.data.jpa.repository.Query;
+&nbsp;import org.springframework.security.core.userdetails.UserDetails;
+&nbsp;import org.springframework.stereotype.Repository;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;/**
+&nbsp; * ╔══════════════════════════════════════════════════════════════════════╗
+&nbsp; * ║                     CUSTOMER REPOSITORY                            ║
+&nbsp; * ╚══════════════════════════════════════════════════════════════════════╝
+&nbsp; *
+&nbsp; * ENTITY RELATIONSHIPS
+&nbsp; *
+&nbsp; * CustomerEntity
+&nbsp; *      │
+&nbsp; *      ├──────────► AadhaarCardEntity (One-To-One)
+&nbsp; *      │
+&nbsp; *      └──────────► TransactionEntity (One-To-Many)
+&nbsp; *
+&nbsp; *
+&nbsp; * IMPORTANT FETCH STRATEGY RULE
+&nbsp; *
+&nbsp; * We keep ALL relationships LAZY:
+&nbsp; *
+&nbsp; * @OneToOne(fetch = FetchType.LAZY)
+&nbsp; * @OneToMany(fetch = FetchType.LAZY)
+&nbsp; * @ManyToOne(fetch = FetchType.LAZY)
+&nbsp; *
+&nbsp; * WHY?
+&nbsp; *
+&nbsp; * Because EAGER loading can load huge object graphs
+&nbsp; * unnecessarily and significantly impact performance.
+&nbsp; *
+&nbsp; *
+&nbsp; * N+1 QUERY PROBLEM
+&nbsp; *
+&nbsp; * Example:
+&nbsp; *
+&nbsp; * List&lt;CustomerEntity&gt; customers =
+&nbsp; *      customerRepository.findAll();
+&nbsp; *
+&nbsp; * for(CustomerEntity customer : customers){
+&nbsp; *
+&nbsp; *      customer.getTransactions();
+&nbsp; * }
+&nbsp; *
+&nbsp; *
+&nbsp; * Hibernate Executes:
+&nbsp; *
+&nbsp; * Query 1:
+&nbsp; *
+&nbsp; * select * from customers;
+&nbsp; *
+&nbsp; *
+&nbsp; * Query 2:
+&nbsp; *
+&nbsp; * select *
+&nbsp; * from transactions
+&nbsp; * where customer_id = 1;
+&nbsp; *
+&nbsp; *
+&nbsp; * Query 3:
+&nbsp; *
+&nbsp; * select *
+&nbsp; * from transactions
+&nbsp; * where customer_id = 2;
+&nbsp; *
+&nbsp; *
+&nbsp; * Query 4:
+&nbsp; *
+&nbsp; * select *
+&nbsp; * from transactions
+&nbsp; * where customer_id = 3;
+&nbsp; *
+&nbsp; *
+&nbsp; * Total Queries:
+&nbsp; *
+&nbsp; * 1 + N
+&nbsp; *
+&nbsp; * This is called:
+&nbsp; *
+&nbsp; * N+1 Query Problem
+&nbsp; *
+&nbsp; *
+&nbsp; * SOLUTION
+&nbsp; *
+&nbsp; * NEVER switch everything to EAGER.
+&nbsp; *
+&nbsp; * Instead use:
+&nbsp; *
+&nbsp; * ✅ EntityGraph
+&nbsp; * ✅ Join Fetch
+&nbsp; * ✅ DTO Projections
+&nbsp; *
+&nbsp; *
+&nbsp; * Recommended Approach:
+&nbsp; *
+&nbsp; * Keep relationships LAZY.
+&nbsp; *
+&nbsp; * Fetch only what is needed through repository methods.
+&nbsp; *
+&nbsp; */
+&nbsp;
+&nbsp;@Repository
+&nbsp;public interface CustomerRepository
+&nbsp;        extends JpaRepository&lt;CustomerEntity, Long&gt; {
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * SPRING SECURITY LOGIN
+&nbsp;     * ============================================================
+&nbsp;     *
+&nbsp;     * Used By:
+&nbsp;     *
+&nbsp;     * UserDetailsService
+&nbsp;     *
+&nbsp;     * loadUserByUsername(...)
+&nbsp;     */
+&nbsp;    Optional&lt;CustomerEntity&gt; findByUsername(
+&nbsp;            String username);
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * DUPLICATE CUSTOMER CHECKS
+&nbsp;     * ============================================================
+&nbsp;     */
+&nbsp;
+&nbsp;    boolean existsByUsername(
+&nbsp;            String username);
+&nbsp;
+&nbsp;    boolean existsByEmail(
+&nbsp;            String email);
+&nbsp;
+&nbsp;    boolean existsByCustomerNumber(
+&nbsp;            String customerNumber);
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * SEARCH CUSTOMER BY EMAIL
+&nbsp;     * ============================================================
+&nbsp;     *
+&nbsp;     * Useful For:
+&nbsp;     *
+&nbsp;     * Forgot Password
+&nbsp;     * Customer Search
+&nbsp;     * Profile Lookup
+&nbsp;     */
+&nbsp;    Optional&lt;CustomerEntity&gt; findByEmail(
+&nbsp;            String email);
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * FETCH CUSTOMER WITH AADHAAR
+&nbsp;     * ============================================================
+&nbsp;     *
+&nbsp;     * LAZY relationship is overridden here.
+&nbsp;     *
+&nbsp;     * Hibernate generates a join query and fetches:
+&nbsp;     *
+&nbsp;     * Customer
+&nbsp;     * Aadhaar
+&nbsp;     *
+&nbsp;     * in a single database call.
+&nbsp;     *
+&nbsp;     * Prevents:
+&nbsp;     *
+&nbsp;     * LazyInitializationException
+&nbsp;     * N+1
+&nbsp;     */
+&nbsp;    @EntityGraph(
+&nbsp;            attributePaths = {
+&nbsp;                    &quot;aadhaarCard&quot;
+&nbsp;            }
+&nbsp;    )
+&nbsp;    Optional&lt;CustomerEntity&gt;
+&nbsp;    findCustomerWithAadhaarByCustomerId(
+&nbsp;            Long customerId);
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * FETCH CUSTOMER WITH TRANSACTIONS
+&nbsp;     * ============================================================
+&nbsp;     *
+&nbsp;     * Useful For:
+&nbsp;     *
+&nbsp;     * Transaction History
+&nbsp;     * Mini Statement
+&nbsp;     * Account Dashboard
+&nbsp;     *
+&nbsp;     * Loads:
+&nbsp;     *
+&nbsp;     * Customer
+&nbsp;     * Transaction List
+&nbsp;     *
+&nbsp;     * in one optimized query.
+&nbsp;     */
+&nbsp;    @EntityGraph(
+&nbsp;            attributePaths = {
+&nbsp;                    &quot;transactions&quot;
+&nbsp;            }
+&nbsp;    )
+&nbsp;    Optional&lt;CustomerEntity&gt;
+&nbsp;    findCustomerWithTransactionsByCustomerId(
+&nbsp;            Long customerId);
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * FETCH COMPLETE CUSTOMER DETAILS
+&nbsp;     * ============================================================
+&nbsp;     *
+&nbsp;     * Loads:
+&nbsp;     *
+&nbsp;     * Customer
+&nbsp;     * Aadhaar
+&nbsp;     * Transactions
+&nbsp;     *
+&nbsp;     * Single Optimized Query
+&nbsp;     *
+&nbsp;     * Useful For:
+&nbsp;     *
+&nbsp;     * Customer Profile Screen
+&nbsp;     * Admin Dashboard
+&nbsp;     * Customer Details View
+&nbsp;     */
+&nbsp;    @EntityGraph(
+&nbsp;            attributePaths = {
+&nbsp;                    &quot;aadhaarCard&quot;,
+&nbsp;                    &quot;transactions&quot;
+&nbsp;            }
+&nbsp;    )
+&nbsp;    Optional&lt;CustomerEntity&gt;
+&nbsp;    findCustomerDetailsByCustomerId(
+&nbsp;            Long customerId);
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * FETCH ALL CUSTOMERS + AADHAAR
+&nbsp;     * ============================================================
+&nbsp;     *
+&nbsp;     * Without EntityGraph:
+&nbsp;     *
+&nbsp;     * Query 1:
+&nbsp;     *
+&nbsp;     * select * from customers
+&nbsp;     *
+&nbsp;     * Query 2..N:
+&nbsp;     *
+&nbsp;     * select * from aadhaar_cards
+&nbsp;     * where customer_id = ?
+&nbsp;     *
+&nbsp;     *
+&nbsp;     * N+1 Problem
+&nbsp;     *
+&nbsp;     *
+&nbsp;     * With EntityGraph:
+&nbsp;     *
+&nbsp;     * Hibernate performs JOIN and retrieves
+&nbsp;     * all required information in a single query.
+&nbsp;     */
+&nbsp;    @Override
+&nbsp;    @EntityGraph(
+&nbsp;            attributePaths = {
+&nbsp;                    &quot;aadhaarCard&quot;
+&nbsp;            }
+&nbsp;    )
+&nbsp;    List&lt;CustomerEntity&gt; findAll();
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * JOIN FETCH EXAMPLE
+&nbsp;     * ============================================================
+&nbsp;     *
+&nbsp;     * Alternative To EntityGraph
+&nbsp;     *
+&nbsp;     * EntityGraph:
+&nbsp;     *      Cleaner
+&nbsp;     *      Preferred
+&nbsp;     *
+&nbsp;     * Join Fetch:
+&nbsp;     *      More Control
+&nbsp;     *      Useful For Complex Queries
+&nbsp;     */
+&nbsp;    @Query(&quot;&quot;&quot;
+&nbsp;            SELECT c
+&nbsp;            FROM CustomerEntity c
+&nbsp;            LEFT JOIN FETCH c.aadhaarCard
+&nbsp;            WHERE c.customerId = :customerId
+&nbsp;            &quot;&quot;&quot;)
+&nbsp;    Optional&lt;CustomerEntity&gt;
+&nbsp;    findUsingJoinFetch(
+&nbsp;            Long customerId);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-04 23:37</div>
+</div>
+</body>
+</html>

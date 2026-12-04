@@ -27,5 +27,5 @@ public class CustomerResponseDTO {
 
     private List<UserRoles> role;
 
-    private boolean enabled;
+    private Boolean enabled;
 }

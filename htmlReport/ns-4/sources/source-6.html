@@ -1,0 +1,298 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > JWTService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.SpringSecurity.configs</a>
+</div>
+
+<h1>Coverage Summary for Class: JWTService (com.example.SpringSecurity.configs)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">JWTService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (7/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    33.3%
+  </span>
+  <span class="absValue">
+    (2/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    46.7%
+  </span>
+  <span class="absValue">
+    (35/75)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.SpringSecurity.configs;
+&nbsp;
+&nbsp;import com.example.SpringSecurity.entities.CustomerEntity;
+&nbsp;import io.jsonwebtoken.Claims;
+&nbsp;import io.jsonwebtoken.Jwts;
+&nbsp;import io.jsonwebtoken.io.Decoders;
+&nbsp;import io.jsonwebtoken.security.Keys;
+&nbsp;import jakarta.validation.Valid;
+&nbsp;import java.nio.charset.StandardCharsets;
+&nbsp;import java.security.MessageDigest;
+&nbsp;import java.util.HexFormat;
+&nbsp;
+&nbsp;import org.springframework.beans.factory.annotation.Value;
+&nbsp;
+&nbsp;import org.springframework.security.core.userdetails.UserDetails;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import javax.crypto.SecretKey;
+&nbsp;import java.util.Date;
+&nbsp;
+&nbsp;@Service
+<b class="fc">&nbsp;public class JWTService {</b>
+&nbsp;
+&nbsp;    @Value(&quot;${jwt.access.secret.key}&quot;)
+&nbsp;    private String acessSecretkey;
+&nbsp;
+&nbsp;    @Value(&quot;${jwt.refresh.secret.key}&quot;)
+&nbsp;    private String refreshSecretkey;
+&nbsp;
+&nbsp;    @Value(&quot;${jwt.access.expiration}&quot;)
+&nbsp;    private Long accessExpiry;
+&nbsp;
+&nbsp;    @Value(&quot;${jwt.refresh.expiration}&quot;)
+&nbsp;    private Long refreshExpiry;
+&nbsp;
+&nbsp;    public String generateJWTToken(String username){
+&nbsp;
+&nbsp;
+&nbsp;
+<b class="fc">&nbsp;        return Jwts.builder()</b>
+<b class="fc">&nbsp;                .subject(username)</b>
+<b class="fc">&nbsp;                .claim(&quot;token_type&quot;, &quot;ACCESS&quot;)</b>
+<b class="fc">&nbsp;                .issuedAt(new Date())</b>
+<b class="fc">&nbsp;                .expiration(new Date(System.currentTimeMillis()+accessExpiry))</b>
+<b class="fc">&nbsp;                .signWith(getSecretKey(acessSecretkey))</b>
+<b class="fc">&nbsp;                .compact();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String generateRefreshJWTToken(String username,String sessionId){
+&nbsp;
+&nbsp;
+&nbsp;
+<b class="nc">&nbsp;        return Jwts.builder()</b>
+<b class="nc">&nbsp;                .subject(username)</b>
+<b class="nc">&nbsp;                .claim(&quot;token_type&quot;, &quot;REFRESH&quot;)</b>
+<b class="nc">&nbsp;                .claim(&quot;sessionId&quot;, sessionId)</b>
+<b class="nc">&nbsp;                .issuedAt(new Date())</b>
+<b class="nc">&nbsp;                .expiration(new Date(System.currentTimeMillis()+refreshExpiry))</b>
+<b class="nc">&nbsp;                .signWith(getSecretKey(refreshSecretkey))</b>
+<b class="nc">&nbsp;                .compact();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private SecretKey getSecretKey( String secretkey){
+<b class="fc">&nbsp;        byte[] keyBytes =</b>
+<b class="fc">&nbsp;                Decoders.BASE64.decode(secretkey);</b>
+&nbsp;
+<b class="fc">&nbsp;        return Keys.hmacShaKeyFor(keyBytes);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String extractUserNamefromToken(String token)
+&nbsp;    {
+<b class="fc">&nbsp;        return Jwts.parser()</b>
+<b class="fc">&nbsp;                .verifyWith(getSecretKey( acessSecretkey))</b>
+<b class="fc">&nbsp;                .build()</b>
+<b class="fc">&nbsp;                .parseSignedClaims(token)</b>
+<b class="fc">&nbsp;                .getPayload()</b>
+<b class="fc">&nbsp;                .getSubject();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String extractUserNamefromRefreshToken(String token)
+&nbsp;    {
+<b class="nc">&nbsp;        return Jwts.parser()</b>
+<b class="nc">&nbsp;                .verifyWith(getSecretKey( refreshSecretkey))</b>
+<b class="nc">&nbsp;                .build()</b>
+<b class="nc">&nbsp;                .parseSignedClaims(token)</b>
+<b class="nc">&nbsp;                .getPayload()</b>
+<b class="nc">&nbsp;                .getSubject();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String extractSessionId(String refreshToken) {
+&nbsp;
+<b class="nc">&nbsp;        return extractRefreshClaims(refreshToken)</b>
+<b class="nc">&nbsp;                .get(&quot;sessionId&quot;, String.class);</b>
+&nbsp;    }
+&nbsp;    public Boolean isTokenExpired(String token)
+&nbsp;    {
+<b class="fc">&nbsp;        Date currentDate =new Date();</b>
+<b class="fc">&nbsp;        return    currentDate.after (Jwts.parser()</b>
+<b class="fc">&nbsp;                .verifyWith(getSecretKey(acessSecretkey ))</b>
+<b class="fc">&nbsp;                .build()</b>
+<b class="fc">&nbsp;                .parseSignedClaims(token)</b>
+<b class="fc">&nbsp;                .getPayload()</b>
+<b class="fc">&nbsp;                .getExpiration());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Boolean isRefreshTokenExpired(String token)
+&nbsp;    {
+<b class="nc">&nbsp;        Date currentDate =new Date();</b>
+<b class="nc">&nbsp;        return    currentDate.after (Jwts.parser()</b>
+<b class="nc">&nbsp;                .verifyWith(getSecretKey(refreshSecretkey ))</b>
+<b class="nc">&nbsp;                .build()</b>
+<b class="nc">&nbsp;                .parseSignedClaims(token)</b>
+<b class="nc">&nbsp;                .getPayload()</b>
+<b class="nc">&nbsp;                .getExpiration());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public boolean isTokenValid(
+&nbsp;            String token,
+&nbsp;            UserDetails userDetails) {
+<b class="fc">&nbsp;        Claims claims = extractAccessClaims(token);</b>
+<b class="fc">&nbsp;        String username =</b>
+<b class="fc">&nbsp;                extractUserNamefromToken(token);</b>
+&nbsp;
+<b class="pc">&nbsp;        return username.equals(userDetails.getUsername())</b>
+&nbsp;                &amp;&amp;
+<b class="pc">&nbsp;                !isTokenExpired(token) &amp;&amp; &quot;ACCESS&quot;.equals(</b>
+<b class="fc">&nbsp;                claims.get(&quot;token_type&quot;));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public boolean isRefreshTokenValid(
+&nbsp;            String token
+&nbsp;            ) {
+&nbsp;
+<b class="nc">&nbsp;        Claims claims = extractRefreshClaims(token);</b>
+<b class="nc">&nbsp;        String username =</b>
+<b class="nc">&nbsp;                extractUserNamefromToken(token);</b>
+&nbsp;
+&nbsp;
+<b class="nc">&nbsp;        return (!isRefreshTokenExpired(token) &amp;&amp; &quot;REFRESH&quot;.equals(</b>
+<b class="nc">&nbsp;                claims.get(&quot;token_type&quot;)));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Claims extractAccessClaims(String token) {
+&nbsp;
+<b class="fc">&nbsp;        return Jwts.parser()</b>
+<b class="fc">&nbsp;                .verifyWith(getSecretKey(acessSecretkey))</b>
+<b class="fc">&nbsp;                .build()</b>
+<b class="fc">&nbsp;                .parseSignedClaims(token)</b>
+<b class="fc">&nbsp;                .getPayload();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Claims extractRefreshClaims(String token) {
+&nbsp;
+<b class="nc">&nbsp;        return Jwts.parser()</b>
+<b class="nc">&nbsp;                .verifyWith(getSecretKey(refreshSecretkey))</b>
+<b class="nc">&nbsp;                .build()</b>
+<b class="nc">&nbsp;                .parseSignedClaims(token)</b>
+<b class="nc">&nbsp;                .getPayload();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    public String generateSHA256(String value) {
+&nbsp;
+&nbsp;        try {
+&nbsp;
+<b class="nc">&nbsp;            MessageDigest digest =</b>
+<b class="nc">&nbsp;                    MessageDigest.getInstance(&quot;SHA-256&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            byte[] hash =</b>
+<b class="nc">&nbsp;                    digest.digest(</b>
+<b class="nc">&nbsp;                            value.getBytes(StandardCharsets.UTF_8)</b>
+&nbsp;                    );
+&nbsp;
+<b class="nc">&nbsp;            return HexFormat.of().formatHex(hash);</b>
+&nbsp;
+&nbsp;        } catch (Exception ex) {
+&nbsp;
+<b class="nc">&nbsp;            throw new RuntimeException(ex);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-04 23:37</div>
+</div>
+</body>
+</html>

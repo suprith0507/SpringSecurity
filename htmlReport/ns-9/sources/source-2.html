@@ -1,0 +1,144 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CustomerService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.SpringSecurity.services</a>
+</div>
+
+<h1>Coverage Summary for Class: CustomerService (com.example.SpringSecurity.services)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">CustomerService</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.SpringSecurity.services;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;import com.example.SpringSecurity.dtos.CustomerRequestDTO;
+&nbsp;import com.example.SpringSecurity.dtos.CustomerResponseDTO;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;public interface CustomerService {
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * GET ALL CUSTOMERS
+&nbsp;     * ============================================================
+&nbsp;     *
+&nbsp;     * Returns all customers available in database.
+&nbsp;     */
+&nbsp;    List&lt;CustomerResponseDTO&gt; getAllCustomers();
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * GET CUSTOMER BY ID
+&nbsp;     * ============================================================
+&nbsp;     *
+&nbsp;     * @param customerId Customer Primary Key
+&nbsp;     * @return CustomerResponseDTO
+&nbsp;     */
+&nbsp;    CustomerResponseDTO getCustomerById(
+&nbsp;            Long customerId);
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * INSERT CUSTOMER
+&nbsp;     * ============================================================
+&nbsp;     *
+&nbsp;     * Creates a new customer.
+&nbsp;     *
+&nbsp;     * @param customerRequestDTO Request Payload
+&nbsp;     * @return CustomerResponseDTO
+&nbsp;     */
+&nbsp;    CustomerResponseDTO insertCustomer(
+&nbsp;            CustomerRequestDTO customerRequestDTO);
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * UPDATE CUSTOMER DETAILS
+&nbsp;     * ============================================================
+&nbsp;     *
+&nbsp;     * Updates existing customer details.
+&nbsp;     *
+&nbsp;     * @param customerId Primary Key
+&nbsp;     * @param customerRequestDTO Request Payload
+&nbsp;     * @return CustomerResponseDTO
+&nbsp;     */
+&nbsp;    CustomerResponseDTO updateCustomerDetails(
+&nbsp;            Long customerId,
+&nbsp;            CustomerRequestDTO customerRequestDTO);
+&nbsp;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * ============================================================
+&nbsp;     * DELETE CUSTOMER BY ID
+&nbsp;     * ============================================================
+&nbsp;     *
+&nbsp;     * Deletes customer from database.
+&nbsp;     *
+&nbsp;     * @param customerId Primary Key
+&nbsp;     */
+&nbsp;    void deleteCustomerById(
+&nbsp;            Long customerId);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-04 23:37</div>
+</div>
+</body>
+</html>
