@@ -33,7 +33,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 @Configuration
-    //@EnableWebSecurity
+    @EnableWebSecurity
 @RequiredArgsConstructor
     public class SessionCSRFDemo {
     private final JWTAuthenticationFilter jwtAuthenticationFilter;
@@ -50,7 +50,7 @@ import java.util.List;
                     //.cors(Customizer.withDefaults()) //protects from CORS related attacks
                     //.csrf(csrff ->csrff.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())) //protects from csrf related attacks
                     .authorizeHttpRequests(auth ->
-                            auth.requestMatchers("/auth/login").permitAll().anyRequest().
+                            auth.requestMatchers("/auth/login" ,"/customers/getAllCustomers").permitAll().anyRequest().
                                     authenticated())
                   //  authenticationProvider(authenticationProvider)
                     //.httpBasic(Customizer.withDefaults()) //use for browser and postman
