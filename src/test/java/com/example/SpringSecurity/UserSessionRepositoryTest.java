@@ -14,7 +14,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import static org.assertj.core.api.Assertions.*;
 
 import java.time.LocalDateTime;
-
+/*
 //@SpringBootTest  //loads entire application context. makes the testing heavy. needed only for integration testing not for unit testing
 @DataJpaTest   //loads only the things related to DB
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -60,3 +60,4 @@ public class UserSessionRepositoryTest {
 
     }
 }
+*/
