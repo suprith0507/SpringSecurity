@@ -22,7 +22,7 @@ import javax.crypto.SecretKey;
 
 import static com.example.SpringSecurity.enums.Permissions.CREATE_USER;
 
-@Configuration
+/*@Configuration
 //@EnableWebSecurity
 //@EnableMethodSecurity(securedEnabled = true)
 @RequiredArgsConstructor
@@ -65,3 +65,4 @@ public class SpringSecurityOAuth2 {
     }
     }
 
+*/

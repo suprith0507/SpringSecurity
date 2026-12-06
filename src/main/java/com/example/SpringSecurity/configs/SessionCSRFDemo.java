@@ -39,7 +39,7 @@ import java.util.List;
     private final JWTAuthenticationFilter jwtAuthenticationFilter;
     private final JWTAuthenticationEntryPoint authenticationEntryPoint;
     private final JWTAccessDeniedHandler accessDeniedHandler;
-       // @Bean
+       @Bean
         public SecurityFilterChain mySecurityFilterChain1(
                 HttpSecurity http
                //, AuthenticationProvider authenticationProvider
